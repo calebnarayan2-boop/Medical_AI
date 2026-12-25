@@ -1,6 +1,6 @@
 
 
-const API_BASE = "https://medical-ai-backend-ljww.onrender.com";
+const API_BASE = "https://medical-ai-9r6m.onrender.com";
 
 let currentReportId = null;
 let mediaRecorder = null;
