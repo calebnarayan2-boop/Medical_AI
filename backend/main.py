@@ -3,8 +3,6 @@ import json
 import time
 import os
 
-CLOUD_LITE_MODE = os.getenv("CLOUD_LITE_MODE", "false").lower() == "true"
-
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -19,6 +17,11 @@ from document_ai.medical_extractor import extract_medical_information
 from document_ai.medical_interpreter import interpret_measurements
 from document_ai.medical_summary import generate_medical_summary
 from document_ai.medical_report import generate_readable_report
+
+
+CLOUD_LITE_MODE = os.getenv(
+    "CLOUD_LITE_MODE", "false"
+).lower() == "true"
 
 
 app = FastAPI(
@@ -237,7 +240,7 @@ async def classify_imaging(file: UploadFile = File(...)):
     if CLOUD_LITE_MODE:
         raise HTTPException(
             status_code=503,
-            detail="Imaging classification is unavailable in this demo."
+            detail="Medical imaging classification is unavailable in this demo."
         )
 
     from imaging_ai.modality_classifier import classify_modality
@@ -301,7 +304,7 @@ async def speech_speak(request: SpeechRequest):
     if CLOUD_LITE_MODE:
         raise HTTPException(
             status_code=503,
-            detail="Text-to-speech is unavailable in this demo."
+            detail="Text to speech is unavailable in this demo."
         )
 
     from speech_ai.text_to_speech.text_to_speech import generate_audio
@@ -351,7 +354,7 @@ async def speech_transcribe(file: UploadFile = File(...)):
     if CLOUD_LITE_MODE:
         raise HTTPException(
             status_code=503,
-            detail="Speech-to-text is unavailable in this demo."
+            detail="Speech to text is unavailable in this demo."
         )
 
     from speech_ai.speech_to_text.speech_to_text import transcribe_audio
@@ -417,7 +420,7 @@ async def medical_chat(request: ChatRequest):
     if CLOUD_LITE_MODE:
         raise HTTPException(
             status_code=503,
-            detail="The chatbot is unavailable in this demo."
+            detail="Medical AI chatbot is unavailable in this demo."
         )
 
     from llm.medical_chatbot import chat_with_medical_ai
@@ -435,6 +438,7 @@ async def medical_chat(request: ChatRequest):
         print("Stored report IDs:", list(REPORT_CONTEXTS.keys()))
 
         if request.report_id:
+
             if request.report_id not in REPORT_CONTEXTS:
                 raise HTTPException(
                     status_code=404,
@@ -443,8 +447,15 @@ async def medical_chat(request: ChatRequest):
 
             context = REPORT_CONTEXTS[request.report_id]
 
-        print("Medical context length:", len(context) if context else 0)
-        print("Medical context preview:", str(context)[:500])
+        print(
+            "Medical context length:",
+            len(context) if context else 0
+        )
+
+        print(
+            "Medical context preview:",
+            str(context)[:500]
+        )
 
         result = await run_in_threadpool(
             chat_with_medical_ai,
@@ -462,3 +473,4 @@ async def medical_chat(request: ChatRequest):
             status_code=500,
             detail=str(error)
         )
+
