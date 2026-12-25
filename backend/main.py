@@ -17,11 +17,6 @@ from document_ai.medical_interpreter import interpret_measurements
 from document_ai.medical_summary import generate_medical_summary
 from document_ai.medical_report import generate_readable_report
 
-from llm.medical_chatbot import chat_with_medical_ai
-from imaging_ai.modality_classifier import classify_modality
-from speech_ai.text_to_speech.text_to_speech import generate_audio
-from speech_ai.speech_to_text.speech_to_text import transcribe_audio
-
 
 app = FastAPI(
     title="Medical AI",
