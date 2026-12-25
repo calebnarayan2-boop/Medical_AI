@@ -1,0 +1,507 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical AI | Intelligent Healthcare</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- LANDING PAGE -->
+
+<div id="landing">
+
+    <nav class="top-nav">
+        <a href="#" class="brand">
+            <span class="brand-icon">✚</span>
+            Medical AI
+        </a>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <button class="nav-cta" onclick="openDashboard()">Launch AI ↗</button>
+    </nav>
+
+    <section class="hero" id="home">
+
+        <div class="hero-topline">
+            <span>INTELLIGENT HEALTHCARE TECHNOLOGY</span>
+            <span>EST. 2026</span>
+        </div>
+
+        <div class="hero-heading">
+            <h1>MEDICAL <span>AI</span></h1>
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+
+            <div class="heart-glow"></div>
+
+            <div class="heart">🫀</div>
+
+            <div class="floating-card card-left">
+                <span class="mini-icon">✚</span>
+                <div>
+                    <strong>AI Powered</strong>
+                    <small>Medical Intelligence</small>
+                </div>
+            </div>
+
+            <div class="floating-card card-right">
+                <span class="pulse-dot"></span>
+                <div>
+                    <strong>Smart Analysis</strong>
+                    <small>Document Intelligence</small>
+                </div>
+            </div>
+
+            <div class="hero-caption">
+                <span>01 / 04</span>
+                <span>TECHNOLOGY MEETS HEALTHCARE</span>
+            </div>
+
+        </div>
+
+        <div class="hero-bottom">
+            <p>Making medical information<br>easier to understand.</p>
+
+            <button class="explore-btn" onclick="openDashboard()">
+                Explore Medical AI <span>↗</span>
+            </button>
+
+            <p class="hero-location">
+                INTELLIGENCE<br>
+                FOR BETTER UNDERSTANDING
+            </p>
+        </div>
+
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="section-label">01 — ABOUT US</div>
+
+        <h2>
+            Healthcare information.<br>
+            <span>Made intelligent.</span>
+        </h2>
+
+        <p>
+            Medical AI brings document intelligence, medical image
+            classification and conversational AI together in one platform.
+            Our goal is to make complex medical information easier to explore
+            and understand.
+        </p>
+    </section>
+
+    <section class="services-section" id="services">
+
+        <div class="section-label">02 — OUR TECHNOLOGY</div>
+
+        <h2>Intelligence in <span>every layer.</span></h2>
+
+        <div class="service-grid">
+
+            <div class="service-card">
+                <span>01</span>
+                <h3>Document AI</h3>
+                <p>Extract and analyse information from medical documents.</p>
+            </div>
+
+            <div class="service-card">
+                <span>02</span>
+                <h3>Imaging AI</h3>
+                <p>Identify medical imaging modalities using machine learning.</p>
+            </div>
+
+            <div class="service-card">
+                <span>03</span>
+                <h3>AI Assistant</h3>
+                <p>Explore medical information through conversational AI.</p>
+            </div>
+
+            <div class="service-card">
+                <span>04</span>
+                <h3>Voice AI</h3>
+                <p>Listen to generated explanations using text-to-speech.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="contact-section" id="contact">
+        <p>THE FUTURE OF HEALTHCARE TECHNOLOGY</p>
+
+        <h2>
+            Explore a smarter<br>
+            way to understand health.
+        </h2>
+
+        <button class="explore-btn" onclick="openDashboard()">
+            Enter Medical AI ↗
+        </button>
+    </section>
+
+    <footer class="landing-footer">
+        <span>© 2026 MEDICAL AI</span>
+        <span>INTELLIGENCE. CLARITY. CARE.</span>
+    </footer>
+
+</div>
+
+
+<!-- APPLICATION DASHBOARD -->
+
+<div id="application" class="hidden">
+
+    <aside class="app-sidebar">
+
+        <a href="#" class="brand app-brand" onclick="showAppPage('dashboard'); return false;">
+            <span class="brand-icon">✚</span>
+            Medical AI
+        </a>
+
+        <p class="sidebar-label">WORKSPACE</p>
+
+        <button class="app-nav active" data-page="dashboard">
+            <span>◫</span> Overview
+        </button>
+
+        <button class="app-nav" data-page="reports">
+            <span>▤</span> Medical Reports
+        </button>
+
+        <button class="app-nav" data-page="imaging">
+            <span>◉</span> Imaging AI
+        </button>
+
+        <button class="app-nav" data-page="assistant">
+            <span>✧</span> AI Assistant
+        </button>
+
+        <button class="app-nav" data-page="voice">
+            <span>♫</span> Voice Assistant
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="online-indicator"></div>
+            AI SYSTEM ONLINE
+
+            <button onclick="backToHome()">← Back to website</button>
+        </div>
+
+    </aside>
+
+
+    <main class="app-main">
+
+        <header class="app-header">
+
+            <div>
+                <p class="eyebrow">MEDICAL AI / WORKSPACE</p>
+                <h1 id="app-page-title">Overview</h1>
+            </div>
+
+            <div class="header-status">
+                <span class="pulse-dot"></span>
+                System operational
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD -->
+
+        <section id="dashboard" class="app-page active">
+
+            <div class="dashboard-welcome">
+
+                <div>
+                    <p class="eyebrow">WELCOME TO YOUR WORKSPACE</p>
+
+                    <h2>
+                        Healthcare intelligence,<br>
+                        all in one place.
+                    </h2>
+
+                    <p>Explore your medical information with AI-powered tools.</p>
+
+                    <button class="explore-btn" onclick="showAppPage('reports')">
+                        Analyse a report ↗
+                    </button>
+                </div>
+
+                <div class="dashboard-symbol">✚</div>
+
+            </div>
+
+            <div class="dashboard-heading">
+                <h2>Explore your tools</h2>
+                <span>YOUR AI WORKSPACE</span>
+            </div>
+
+            <div class="tool-grid">
+
+                <div class="tool-card" onclick="showAppPage('reports')">
+                    <div class="tool-icon">▤</div>
+                    <span>01 / DOCUMENT INTELLIGENCE</span>
+                    <h3>Medical Reports</h3>
+                    <p>Upload and analyse medical documents and laboratory reports.</p>
+                    <b>Explore tool ↗</b>
+                </div>
+
+                <div class="tool-card" onclick="showAppPage('imaging')">
+                    <div class="tool-icon">◉</div>
+                    <span>02 / IMAGE INTELLIGENCE</span>
+                    <h3>Imaging AI</h3>
+                    <p>Classify CT, MRI, ultrasound and X-ray images.</p>
+                    <b>Explore tool ↗</b>
+                </div>
+
+                <div class="tool-card" onclick="showAppPage('assistant')">
+                    <div class="tool-icon">✧</div>
+                    <span>03 / CONVERSATIONAL AI</span>
+                    <h3>AI Assistant</h3>
+                    <p>Ask questions about medical information and reports.</p>
+                    <b>Explore tool ↗</b>
+                </div>
+
+                <div class="tool-card" onclick="showAppPage('voice')">
+                    <div class="tool-icon">♫</div>
+                    <span>04 / VOICE TECHNOLOGY</span>
+                    <h3>Voice Assistant</h3>
+                    <p>Convert text-based explanations into audio.</p>
+                    <b>Explore tool ↗</b>
+                </div>
+
+            </div>
+
+            <div class="disclaimer">
+                Medical AI is an educational prototype. It does not provide
+                medical diagnoses or replace professional medical advice.
+            </div>
+
+        </section>
+
+
+        <!-- MEDICAL REPORTS -->
+
+        <section id="reports" class="app-page">
+
+            <div class="workspace-panel">
+
+                <p class="eyebrow">DOCUMENT INTELLIGENCE / 01</p>
+
+                <h2>Medical Document Analysis</h2>
+
+                <p>
+                    Upload a medical report for AI-powered extraction and analysis.
+                </p>
+
+                <label class="upload-area" for="report-file">
+
+                    <span class="upload-symbol">↑</span>
+
+                    <strong>Choose your medical document</strong>
+
+                    <small>PDF, PNG, JPG or JPEG</small>
+
+                    <input
+                        type="file"
+                        id="report-file"
+                        accept=".pdf,.png,.jpg,.jpeg"
+                    >
+
+                </label>
+
+                <button class="primary-btn" onclick="analyseReport()">
+                    Analyse Document ↗
+                </button>
+
+                <div id="report-result" class="result-area"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMAGING AI -->
+
+        <section id="imaging" class="app-page">
+
+            <div class="workspace-panel">
+
+                <p class="eyebrow">IMAGE INTELLIGENCE / 02</p>
+
+                <h2>Medical Imaging AI</h2>
+
+                <p>
+                    Upload an image to identify its medical imaging modality.
+                </p>
+
+                <label class="upload-area" for="imaging-file">
+
+                    <span class="upload-symbol">↑</span>
+
+                    <strong>Choose an imaging file</strong>
+
+                    <small>PNG, JPG or JPEG</small>
+
+                    <input
+                        type="file"
+                        id="imaging-file"
+                        accept=".png,.jpg,.jpeg"
+                    >
+
+                </label>
+
+                <button class="primary-btn" onclick="analyseImage()">
+                    Analyse Image ↗
+                </button>
+
+                <div id="imaging-result" class="result-area"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- AI ASSISTANT WITH VOICE -->
+
+        <section id="assistant" class="app-page">
+
+            <div class="workspace-panel chat-panel">
+
+                <p class="eyebrow">CONVERSATIONAL INTELLIGENCE / 03</p>
+
+                <h2>Medical AI Assistant</h2>
+
+                <p>
+                    Ask questions about your uploaded report or medical information.
+                    You can type or speak directly to the assistant.
+                </p>
+
+                <div id="chat-box" class="chat-box">
+
+                    <div class="bot-message">
+                        Hello! I'm your Medical AI Assistant.
+
+                        Upload a report or ask me a medical information question.
+
+                        You can also use the microphone to speak to me.
+                    </div>
+
+                </div>
+
+                <div class="chat-input">
+
+                    <input
+                        type="text"
+                        id="chat-message"
+                        placeholder="Type or speak your question..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        class="primary-btn"
+                        id="mic-button"
+                        onclick="toggleRecording()"
+                        type="button"
+                    >
+                        🎙 Speak
+                    </button>
+
+                    <button
+                        class="primary-btn"
+                        id="send-button"
+                        onclick="sendMessage()"
+                        type="button"
+                    >
+                        Send ↗
+                    </button>
+
+                </div>
+
+                <div class="voice-settings">
+
+                    <label>
+                        <input
+                            type="checkbox"
+                            id="auto-speak"
+                            checked
+                        >
+                        Automatically speak AI responses
+                    </label>
+
+                    <p id="recording-status">
+                        Microphone ready
+                    </p>
+
+                    <audio
+                        id="chat-audio"
+                        controls
+                        style="display:none;"
+                    ></audio>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- VOICE ASSISTANT -->
+
+        <section id="voice" class="app-page">
+
+            <div class="workspace-panel">
+
+                <p class="eyebrow">VOICE TECHNOLOGY / 04</p>
+
+                <h2>Text to Speech</h2>
+
+                <p>
+                    Convert medical explanations and AI-generated text into spoken audio.
+                </p>
+
+                <textarea
+                    id="voice-text"
+                    placeholder="Enter the AI response or medical explanation to convert into speech..."
+                ></textarea>
+
+                <button class="primary-btn" onclick="generateSpeech()">
+                    Generate Audio ↗
+                </button>
+
+                <div id="voice-result" class="result-area"></div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
