@@ -1,6 +1,9 @@
 
 import json
 import time
+import os
+
+CLOUD_LITE_MODE = os.getenv("CLOUD_LITE_MODE", "false").lower() == "true"
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -229,6 +232,14 @@ async def analyze_document(file: UploadFile = File(...)):
 @app.post("/imaging/classify")
 async def classify_imaging(file: UploadFile = File(...)):
 
+    if CLOUD_LITE_MODE:
+        raise HTTPException(
+            status_code=503,
+            detail="Imaging classification is unavailable in this demo."
+        )
+
+    from imaging_ai.modality_classifier import classify_modality
+
     if not file.filename:
         raise HTTPException(
             status_code=400,
@@ -285,6 +296,14 @@ async def classify_imaging(file: UploadFile = File(...)):
 @app.post("/speech/speak")
 async def speech_speak(request: SpeechRequest):
 
+    if CLOUD_LITE_MODE:
+        raise HTTPException(
+            status_code=503,
+            detail="Text-to-speech is unavailable in this demo."
+        )
+
+    from speech_ai.text_to_speech.text_to_speech import generate_audio
+
     if not request.text.strip():
         raise HTTPException(
             status_code=400,
@@ -326,6 +345,14 @@ async def speech_speak(request: SpeechRequest):
 
 @app.post("/speech/transcribe")
 async def speech_transcribe(file: UploadFile = File(...)):
+
+    if CLOUD_LITE_MODE:
+        raise HTTPException(
+            status_code=503,
+            detail="Speech-to-text is unavailable in this demo."
+        )
+
+    from speech_ai.speech_to_text.speech_to_text import transcribe_audio
 
     if not file.filename:
         raise HTTPException(
@@ -382,10 +409,16 @@ async def speech_transcribe(file: UploadFile = File(...)):
 
 # MEDICAL AI CHATBOT
 
-# MEDICAL AI CHATBOT
-
 @app.post("/chat")
 async def medical_chat(request: ChatRequest):
+
+    if CLOUD_LITE_MODE:
+        raise HTTPException(
+            status_code=503,
+            detail="The chatbot is unavailable in this demo."
+        )
+
+    from llm.medical_chatbot import chat_with_medical_ai
 
     if not request.message.strip():
         raise HTTPException(
