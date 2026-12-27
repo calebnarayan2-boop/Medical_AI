@@ -1,6 +1,6 @@
 
 
-const API_BASE = "https://medical-ai-9r6m.onrender.com";
+const API_BASE = "https://standings-happiness-nat-round.trycloudflare.com";
 
 let currentReportId = null;
 let mediaRecorder = null;
