@@ -1,6 +1,6 @@
 
 
-const API_BASE = "https://subsequently-defend-charger-myth.trycloudflare.com";
+const API_BASE = "https://emerging-parts-peers-learned.trycloudflare.com";
 
 let currentReportId = null;
 let mediaRecorder = null;
