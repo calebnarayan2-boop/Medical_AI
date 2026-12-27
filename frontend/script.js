@@ -1,6 +1,6 @@
 
 
-const API_BASE = "https://emerging-parts-peers-learned.trycloudflare.com";
+const API_BASE = "https://equations-race-front-designs.trycloudflare.com";
 
 let currentReportId = null;
 let mediaRecorder = null;
