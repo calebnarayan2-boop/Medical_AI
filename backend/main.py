@@ -1,15 +1,16 @@
 
+import os
 import json
 import time
-import os
+
+from pathlib import Path
+from uuid import uuid4
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
-from pathlib import Path
-from uuid import uuid4
 
 from document_ai.document_reader import read_document
 from document_ai.classifier1 import classify_document
@@ -17,7 +18,6 @@ from document_ai.medical_extractor import extract_medical_information
 from document_ai.medical_interpreter import interpret_measurements
 from document_ai.medical_summary import generate_medical_summary
 from document_ai.medical_report import generate_readable_report
-
 
 CLOUD_LITE_MODE = os.getenv(
     "CLOUD_LITE_MODE", "false"
@@ -34,6 +34,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
         "https://medicalai12.vercel.app"
     ],
     allow_credentials=True,
@@ -66,8 +68,6 @@ def home():
     }
 
 
-# MEDICAL DOCUMENT ANALYSIS
-
 @app.post("/documents/analyze")
 async def analyze_document(file: UploadFile = File(...)):
 
@@ -75,18 +75,12 @@ async def analyze_document(file: UploadFile = File(...)):
     timings = {}
 
     if not file.filename:
-        raise HTTPException(
-            status_code=400,
-            detail="Filename is missing"
-        )
+        raise HTTPException(status_code=400, detail="Filename is missing")
 
     extension = Path(file.filename).suffix.lower()
 
     if extension not in [".pdf", ".png", ".jpg", ".jpeg"]:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported file format"
-        )
+        raise HTTPException(status_code=400, detail="Unsupported file format")
 
     file_path = UPLOAD_DIR / f"{uuid4().hex}{extension}"
 
@@ -94,23 +88,15 @@ async def analyze_document(file: UploadFile = File(...)):
         content = await file.read()
 
         if not content:
-            raise HTTPException(
-                status_code=400,
-                detail="Empty file"
-            )
+            raise HTTPException(status_code=400, detail="Empty file")
 
         file_path.write_bytes(content)
 
         stage = time.perf_counter()
 
-        text = await run_in_threadpool(
-            read_document,
-            file_path
-        )
+        text = await run_in_threadpool(read_document, file_path)
 
-        timings["document_reading"] = round(
-            time.perf_counter() - stage, 2
-        )
+        timings["document_reading"] = round(time.perf_counter() - stage, 2)
 
         if not text or not text.strip():
             raise HTTPException(
@@ -120,14 +106,9 @@ async def analyze_document(file: UploadFile = File(...)):
 
         stage = time.perf_counter()
 
-        classification = await run_in_threadpool(
-            classify_document,
-            text
-        )
+        classification = await run_in_threadpool(classify_document, text)
 
-        timings["classification"] = round(
-            time.perf_counter() - stage, 2
-        )
+        timings["classification"] = round(time.perf_counter() - stage, 2)
 
         stage = time.perf_counter()
 
@@ -137,9 +118,7 @@ async def analyze_document(file: UploadFile = File(...)):
             classification["category"]
         )
 
-        timings["medical_extraction"] = round(
-            time.perf_counter() - stage, 2
-        )
+        timings["medical_extraction"] = round(time.perf_counter() - stage, 2)
 
         if classification["category"] == "Lab Reports":
 
@@ -181,8 +160,6 @@ async def analyze_document(file: UploadFile = File(...)):
 
         report_id = uuid4().hex
 
-        stage = time.perf_counter()
-
         medical_context = information.get("readable_report")
 
         if not medical_context:
@@ -195,7 +172,7 @@ async def analyze_document(file: UploadFile = File(...)):
         REPORT_CONTEXTS[report_id] = medical_context
 
         timings["context_storage"] = round(
-            time.perf_counter() - stage, 2
+            time.perf_counter() - start_time, 2
         )
 
         timings["total_processing"] = round(
@@ -222,17 +199,12 @@ async def analyze_document(file: UploadFile = File(...)):
         raise
 
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=str(error)
-        )
+        raise HTTPException(status_code=500, detail=str(error))
 
     finally:
         if file_path.exists():
             file_path.unlink()
 
-
-# MEDICAL IMAGING CLASSIFICATION
 
 @app.post("/imaging/classify")
 async def classify_imaging(file: UploadFile = File(...)):
@@ -246,10 +218,7 @@ async def classify_imaging(file: UploadFile = File(...)):
     from imaging_ai.modality_classifier import classify_modality
 
     if not file.filename:
-        raise HTTPException(
-            status_code=400,
-            detail="Filename is missing"
-        )
+        raise HTTPException(status_code=400, detail="Filename is missing")
 
     extension = Path(file.filename).suffix.lower()
 
@@ -265,17 +234,11 @@ async def classify_imaging(file: UploadFile = File(...)):
         content = await file.read()
 
         if not content:
-            raise HTTPException(
-                status_code=400,
-                detail="Empty file"
-            )
+            raise HTTPException(status_code=400, detail="Empty file")
 
         file_path.write_bytes(content)
 
-        result = await run_in_threadpool(
-            classify_modality,
-            file_path
-        )
+        result = await run_in_threadpool(classify_modality, file_path)
 
         return {
             "filename": file.filename,
@@ -286,17 +249,12 @@ async def classify_imaging(file: UploadFile = File(...)):
         raise
 
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=str(error)
-        )
+        raise HTTPException(status_code=500, detail=str(error))
 
     finally:
         if file_path.exists():
             file_path.unlink()
 
-
-# TEXT TO SPEECH
 
 @app.post("/speech/speak")
 async def speech_speak(request: SpeechRequest):
@@ -310,10 +268,7 @@ async def speech_speak(request: SpeechRequest):
     from speech_ai.text_to_speech.text_to_speech import generate_audio
 
     if not request.text.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Text cannot be empty"
-        )
+        raise HTTPException(status_code=400, detail="Text cannot be empty")
 
     output_path = UPLOAD_DIR / f"{uuid4().hex}.wav"
 
@@ -325,10 +280,7 @@ async def speech_speak(request: SpeechRequest):
         )
 
         if not output_path.exists() or output_path.stat().st_size == 0:
-            raise HTTPException(
-                status_code=500,
-                detail="Audio generation failed"
-            )
+            raise HTTPException(status_code=500, detail="Audio generation failed")
 
         return FileResponse(
             path=output_path,
@@ -340,13 +292,8 @@ async def speech_speak(request: SpeechRequest):
         raise
 
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=str(error)
-        )
+        raise HTTPException(status_code=500, detail=str(error))
 
-
-# SPEECH TO TEXT
 
 @app.post("/speech/transcribe")
 async def speech_transcribe(file: UploadFile = File(...)):
@@ -360,20 +307,14 @@ async def speech_transcribe(file: UploadFile = File(...)):
     from speech_ai.speech_to_text.speech_to_text import transcribe_audio
 
     if not file.filename:
-        raise HTTPException(
-            status_code=400,
-            detail="Audio filename is missing"
-        )
+        raise HTTPException(status_code=400, detail="Audio filename is missing")
 
     extension = Path(file.filename).suffix.lower()
 
     if extension not in [
         ".wav", ".mp3", ".m4a", ".webm", ".ogg", ".mp4"
     ]:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported audio format"
-        )
+        raise HTTPException(status_code=400, detail="Unsupported audio format")
 
     audio_path = UPLOAD_DIR / f"{uuid4().hex}{extension}"
 
@@ -381,17 +322,11 @@ async def speech_transcribe(file: UploadFile = File(...)):
         content = await file.read()
 
         if not content:
-            raise HTTPException(
-                status_code=400,
-                detail="Audio file is empty"
-            )
+            raise HTTPException(status_code=400, detail="Audio file is empty")
 
         audio_path.write_bytes(content)
 
-        result = await run_in_threadpool(
-            transcribe_audio,
-            audio_path
-        )
+        result = await run_in_threadpool(transcribe_audio, audio_path)
 
         return {
             "transcription": result["text"],
@@ -402,17 +337,12 @@ async def speech_transcribe(file: UploadFile = File(...)):
         raise
 
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=str(error)
-        )
+        raise HTTPException(status_code=500, detail=str(error))
 
     finally:
         if audio_path.exists():
             audio_path.unlink()
 
-
-# MEDICAL AI CHATBOT
 
 @app.post("/chat")
 async def medical_chat(request: ChatRequest):
@@ -426,16 +356,10 @@ async def medical_chat(request: ChatRequest):
     from llm.medical_chatbot import chat_with_medical_ai
 
     if not request.message.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Message cannot be empty"
-        )
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
 
     try:
         context = request.medical_context
-
-        print("Received report ID:", request.report_id)
-        print("Stored report IDs:", list(REPORT_CONTEXTS.keys()))
 
         if request.report_id:
 
@@ -446,16 +370,6 @@ async def medical_chat(request: ChatRequest):
                 )
 
             context = REPORT_CONTEXTS[request.report_id]
-
-        print(
-            "Medical context length:",
-            len(context) if context else 0
-        )
-
-        print(
-            "Medical context preview:",
-            str(context)[:500]
-        )
 
         result = await run_in_threadpool(
             chat_with_medical_ai,
@@ -469,8 +383,4 @@ async def medical_chat(request: ChatRequest):
         raise
 
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=str(error)
-        )
-
+        raise HTTPException(status_code=500, detail=str(error))

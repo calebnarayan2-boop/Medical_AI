@@ -1,10 +1,29 @@
 
+
+import os
+import shutil
 import fitz
 import pytesseract
+
 from PIL import Image, ImageFilter, ImageEnhance, ImageOps
 from pathlib import Path
 
-pytesseract.pytesseract.tesseract_cmd = "/usr/bin/tesseract"
+
+if os.name == "nt":
+
+    tesseract_path = Path(
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    )
+
+    if tesseract_path.exists():
+        pytesseract.pytesseract.tesseract_cmd = str(tesseract_path)
+
+else:
+
+    tesseract_path = shutil.which("tesseract")
+
+    if tesseract_path:
+        pytesseract.pytesseract.tesseract_cmd = tesseract_path
 
 
 def preprocess_image(image):
@@ -13,9 +32,11 @@ def preprocess_image(image):
     image = image.convert("L")
     image = ImageOps.autocontrast(image)
     image = ImageEnhance.Contrast(image).enhance(2)
+
     image = image.resize(
         (image.width * 2, image.height * 2)
     )
+
     image = image.filter(ImageFilter.SHARPEN)
 
     return image
@@ -41,37 +62,39 @@ def read_document(file_path):
     if extension == ".pdf":
 
         text = ""
-        document = fitz.open(file_path)
 
-        for page in document:
+        with fitz.open(file_path) as document:
 
-            page_text = page.get_text()
+            for page in document:
 
-            if page_text.strip():
-                text += page_text + "\n"
-            else:
-                pix = page.get_pixmap(
-                    matrix=fitz.Matrix(3, 3),
-                    colorspace=fitz.csRGB
-                )
+                page_text = page.get_text()
 
-                image = Image.frombytes(
-                    "RGB",
-                    [pix.width, pix.height],
-                    pix.samples
-                )
+                if page_text.strip():
 
-                text += extract_image_text(image) + "\n"
+                    text += page_text + "\n"
 
-        document.close()
+                else:
+
+                    pix = page.get_pixmap(
+                        matrix=fitz.Matrix(3, 3),
+                        colorspace=fitz.csRGB
+                    )
+
+                    image = Image.frombytes(
+                        "RGB",
+                        [pix.width, pix.height],
+                        pix.samples
+                    )
+
+                    text += extract_image_text(image) + "\n"
 
         return text.strip()
 
     elif extension in [".png", ".jpg", ".jpeg"]:
 
-        image = Image.open(file_path)
-
-        return extract_image_text(image)
+        with Image.open(file_path) as image:
+            return extract_image_text(image)
 
     else:
+
         raise ValueError("Unsupported file format")

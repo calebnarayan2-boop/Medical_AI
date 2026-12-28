@@ -1,6 +1,6 @@
 
 
-const API_BASE = "https://equations-race-front-designs.trycloudflare.com";
+const API_BASE = "http://127.0.0.1:8000";
 
 let currentReportId = null;
 let mediaRecorder = null;
